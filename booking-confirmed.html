@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking Confirmed | Zumba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: #060114;
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .bg-smoke {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.25rem;
+  }
+
+  .confirm-card {
+    position: relative;
+    width: min(460px, 100%);
+    padding: 2.6rem 2rem 2.25rem;
+    border-radius: 28px;
+    text-align: center;
+    background: linear-gradient(145deg, rgba(24, 6, 48, 0.8) 0%, rgba(12, 6, 38, 0.86) 55%, rgba(8, 16, 56, 0.82) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 26px 70px rgba(0, 0, 0, 0.65),
+      0 0 42px rgba(255, 47, 160, 0.22),
+      0 0 42px rgba(37, 99, 235, 0.25);
+  }
+
+  .confirm-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    padding: 1.5px;
+    background: linear-gradient(125deg, #ff3fa4 0%, #a855f7 48%, #38bdf8 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .check-wrap {
+    position: relative;
+    width: 106px;
+    height: 106px;
+    margin: 0 auto 1.35rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .check-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, #ff2fa0, #a855f7, #38bdf8);
+    box-shadow: 0 0 36px rgba(255, 47, 160, 0.55), 0 0 34px rgba(56, 189, 248, 0.45);
+    display: grid;
+    place-items: center;
+  }
+
+  .check-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #140836;
+    display: grid;
+    place-items: center;
+  }
+
+  .check-burst {
+    position: absolute;
+    top: -10px;
+    right: -24px;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+  }
+
+  h1 {
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.15;
+  }
+
+  .confirmed-grad {
+    background: linear-gradient(90deg, #ff3fa4, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .sub {
+    margin: 0.5rem 0 0.7rem;
+    color: #e2d8fa;
+    font-size: 0.9rem;
+  }
+
+  .heart {
+    display: inline-block;
+    color: #ff47b3;
+    font-size: 1rem;
+    margin-bottom: 1.25rem;
+    filter: drop-shadow(0 0 8px rgba(255, 47, 160, 0.8));
+  }
+
+  /* Notched Ticket Box */
+  .ticket-box {
+    position: relative;
+    padding: 1.15rem 1.4rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(46, 10, 66, 0.65), rgba(14, 14, 58, 0.65));
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    box-shadow: inset 0 0 24px rgba(255, 47, 160, 0.14);
+    margin-bottom: 1.45rem;
+  }
+
+  .ticket-box::before,
+  .ticket-box::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #11062e;
+    transform: translateY(-50%);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+  }
+
+  .ticket-box::before { left: -9px; }
+  .ticket-box::after { right: -9px; }
+
+  .ticket-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #e9dfff;
+    margin-bottom: 0.35rem;
+  }
+
+  .ticket-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .ticket-num {
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 2.55rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .copy-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid rgba(192, 132, 252, 0.42);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e9dfff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .copy-btn:hover {
+    border-color: #ff47b3;
+    background: rgba(255, 47, 160, 0.22);
+  }
+
+  .copy-note {
+    font-size: 0.75rem;
+    color: #38bdf8;
+    min-height: 1em;
+    margin-top: 0.25rem;
+  }
+
+  .details-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+    text-align: left;
+    padding: 0 0.25rem;
+    margin-bottom: 1.55rem;
+  }
+
+  .detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .detail-item svg {
+    width: 20px;
+    height: 20px;
+    color: #c084fc;
+    flex: 0 0 auto;
+  }
+
+  .detail-label {
+    display: block;
+    font-size: 0.75rem;
+    color: #cfc4ea;
+  }
+
+  .detail-val {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.88rem 1.4rem;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #ff2fa0 0%, #a855f7 52%, #2563eb 100%);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    box-shadow: 0 10px 28px rgba(255, 47, 160, 0.4);
+    transition: transform 0.2s ease;
+  }
+
+  .wa-btn:hover { transform: translateY(-2px); }
+
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.82rem 1.4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(192, 132, 252, 0.42);
+    background: rgba(14, 7, 36, 0.68);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .home-btn:hover {
+    border-color: #ff47b3;
+    background: rgba(255, 47, 160, 0.16);
+  }
+</style>
+</head>
+<body>
+  <canvas class="bg-smoke" id="smokeCanvas" aria-hidden="true"></canvas>
+
+  <main class="page-wrap">
+    <section class="confirm-card">
+      <div class="check-wrap">
+        <div class="check-ring">
+          <div class="check-inner">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+              <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <svg class="check-burst" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M12 18L22 6M22 25L38 18M24 34L38 36" stroke="#ff47b3" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M18 12L28 4" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h1>Booking <span class="confirmed-grad">Confirmed!</span></h1>
+      <p class="sub">Your Zumba session is successfully booked.</p>
+      <span class="heart" aria-hidden="true">&#9829;</span>
+
+      <div class="ticket-box">
+        <div class="ticket-label">Booking Number</div>
+        <div class="ticket-row">
+          <span class="ticket-num" id="bookingNumber">4827</span>
+          <button type="button" class="copy-btn" id="copyBtn" aria-label="Copy Booking Number">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="11" height="11" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+        </div>
+        <div class="copy-note" id="copyNote"></div>
+      </div>
+
+      <div class="details-row">
+        <div class="detail-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M3 10h18M8 3v4M16 3v4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <span class="detail-label">Date</span>
+            <span class="detail-val" id="bookingDate">Sat, Dec 13, 2025</span>
+          </div>
+        </div>
+        <div class="detail-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <span class="detail-label">Time</span>
+            <span class="detail-val" id="bookingTime">7:00 AM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="wa-btn" id="waConfirmLink" href="https://wa.me/919361007595" target="_blank" rel="noopener noreferrer">
+          Send Confirmation via WhatsApp &rarr;
+        </a>
+        <a class="home-btn" href="index.html">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9z" stroke-linejoin="round"/>
+          </svg>
+          <span>Back to Home</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  /* Crisp high-definition pink & blue smoke backdrop using provided frame */
+  const canvas = document.getElementById('smokeCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const smokeImg = new Image();
+  smokeImg.src = 'frames/frame_0000.jpg';
+
+  function drawCrispSmoke() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.max(1, Math.round(window.innerWidth * dpr));
+    const ch = Math.max(1, Math.round(window.innerHeight * dpr));
+    canvas.width = cw;
+    canvas.height = ch;
+
+    ctx.fillStyle = '#060114';
+    ctx.fillRect(0, 0, cw, ch);
+
+    if (smokeImg.complete && smokeImg.naturalWidth > 0) {
+      const iw = smokeImg.naturalWidth;
+      const ih = smokeImg.naturalHeight;
+      const stripW = Math.round(iw * 0.22);
+      const tileW = Math.max(220, Math.round(cw * 0.22));
+
+      let lx = Math.round(cw * 0.5);
+      let flipL = false;
+      while (lx > 0) {
+        const startX = lx - tileW;
+        ctx.save();
+        if (flipL) {
+          ctx.translate(lx, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(smokeImg, 0, 0, stripW, ih, 0, 0, tileW, ch);
+        } else {
+          ctx.drawImage(smokeImg, 0, 0, stripW, ih, startX, 0, tileW, ch);
+        }
+        ctx.restore();
+        lx -= tileW;
+        flipL = !flipL;
+      }
+
+      let rx = Math.round(cw * 0.5);
+      let flipR = false;
+      while (rx < cw) {
+        ctx.save();
+        if (flipR) {
+          ctx.translate(rx + tileW, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(smokeImg, iw - stripW, 0, stripW, ih, 0, 0, tileW, ch);
+        } else {
+          ctx.drawImage(smokeImg, iw - stripW, 0, stripW, ih, rx, 0, tileW, ch);
+        }
+        ctx.restore();
+        rx += tileW;
+        flipR = !flipR;
+      }
+    }
+
+    const midMask = ctx.createRadialGradient(cw * 0.5, ch * 0.5, cw * 0.04, cw * 0.5, ch * 0.5, cw * 0.52);
+    midMask.addColorStop(0, 'rgba(18, 4, 48, 0.88)');
+    midMask.addColorStop(0.55, 'rgba(12, 4, 34, 0.42)');
+    midMask.addColorStop(1, 'rgba(6, 1, 20, 0)');
+    ctx.fillStyle = midMask;
+    ctx.fillRect(0, 0, cw, ch);
+  }
+
+  smokeImg.onload = drawCrispSmoke;
+  window.addEventListener('resize', drawCrispSmoke, { passive: true });
+  drawCrispSmoke();
+
+  /* Read booking details from backend database, falling back to URL params */
+  const params = new URLSearchParams(window.location.search);
+  const num = params.get('num') || '4827';
+  let date = params.get('date') || 'Sat, Dec 13, 2025';
+  let time = params.get('time') || '7:00 AM';
+  let goal = params.get('goal') || 'Zumba Fitness';
+  let notes = params.get('notes') || '';
+
+  function renderConfirmed() {
+    document.getElementById('bookingNumber').textContent = num;
+    document.getElementById('bookingDate').textContent = date;
+    document.getElementById('bookingTime').textContent = time;
+
+    const waText = `Hi! My Zumba booking is confirmed (#${num}) for ${date} at ${time}. Goal: ${goal}.${notes ? ' Notes: ' + notes : ''}`;
+    document.getElementById('waConfirmLink').href = `https://wa.me/919361007595?text=${encodeURIComponent(waText)}`;
+  }
+
+  renderConfirmed();
+
+  if (window.location.protocol.startsWith('http')) {
+    fetch(`/api/bookings?num=${encodeURIComponent(num)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((record) => {
+        if (!record || !record.bookingNumber) return;
+        date = record.date || date;
+        time = record.time || time;
+        goal = record.goal || goal;
+        notes = record.notes || notes;
+        renderConfirmed();
+      })
+      .catch(() => {});
+  }
+
+  const copyBtn = document.getElementById('copyBtn');
+  const copyNote = document.getElementById('copyNote');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(num);
+      copyNote.textContent = 'Copied booking number!';
+      setTimeout(() => { copyNote.textContent = ''; }, 2000);
+    } catch {
+      copyNote.textContent = `Booking #${num}`;
+    }
+  });
+})();
+</script>
+</body>
+</html>
