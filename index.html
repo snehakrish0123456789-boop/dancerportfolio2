@@ -1663,13 +1663,18 @@
      2. UNIFIED FULL-SITE SCROLL ANIMATION (NO HAND REFLECTION)
      ========================================================= */
   const frameCount = 240;
+  const SPRITE_COLS = 8;
+  const SPRITE_PER_SHEET = 32;
+  const SPRITE_COUNT = 8;
+  const FRAME_W = 480;
+  const FRAME_H = 854;
   const canvas = document.getElementById('danceCanvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   const bgCanvas = document.createElement('canvas');
   const bgCtx = bgCanvas.getContext('2d', { alpha: false });
   const stageCanvas = document.createElement('canvas');
   const stageCtx = stageCanvas.getContext('2d');
-  const images = new Array(frameCount);
+  const sprites = new Array(SPRITE_COUNT);
 
   let targetProgress = 0;
   let currentProgress = 0;
@@ -1683,50 +1688,38 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function frameSrc(index) {
-    return `frames/frame_${String(index).padStart(4, '0')}.jpg`;
-  }
-
   function currentFrameIndex() {
     return Math.min(frameCount - 1, Math.max(0, Math.round(currentProgress * (frameCount - 1))));
   }
 
-  function loadSingleFrame(index) {
+  function loadSingleSprite(sheetIndex) {
     return new Promise((resolve) => {
-      if (images[index]) {
+      if (sprites[sheetIndex]) {
         resolve();
         return;
       }
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        if (index === currentFrameIndex() && (!lastDrawnExact || lastDrawnIndex !== index)) {
-          drawFrame(index);
+        const curIdx = currentFrameIndex();
+        if (Math.floor(curIdx / SPRITE_PER_SHEET) === sheetIndex && (!lastDrawnExact || lastDrawnIndex !== curIdx)) {
+          drawFrame(curIdx);
+        } else if (lastDrawnIndex === -1 && sheetIndex === 0) {
+          drawFrame(0);
         }
         resolve();
       };
       img.onerror = () => resolve();
-      img.src = frameSrc(index);
-      images[index] = img;
+      img.src = `sprite_${sheetIndex}.jpg`;
+      sprites[sheetIndex] = img;
     });
   }
 
   async function loadFrames() {
-    await loadSingleFrame(0);
-    const queue = [];
-    for (let i = 8; i < frameCount; i += 8) queue.push(i);
-    for (let i = 1; i < frameCount; i++) {
-      if (i % 8 !== 0) queue.push(i);
-    }
-    const concurrency = 6;
-    let cursor = 0;
-    async function worker() {
-      while (cursor < queue.length) {
-        const idx = queue[cursor++];
-        await loadSingleFrame(idx);
-      }
-    }
-    await Promise.all(Array.from({ length: concurrency }, worker));
+    await loadSingleSprite(0);
+    await Promise.all(
+      Array.from({ length: SPRITE_COUNT - 1 }, (_, i) => loadSingleSprite(i + 1))
+    );
   }
 
   const perm = new Uint8Array(512);
@@ -1845,17 +1838,33 @@
     updateTargetProgress();
   }
 
+  function spriteFrameAt(index) {
+    const s = Math.floor(index / SPRITE_PER_SHEET);
+    const img = sprites[s];
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const k = index % SPRITE_PER_SHEET;
+    return {
+      img,
+      sx: (k % SPRITE_COLS) * FRAME_W,
+      sy: Math.floor(k / SPRITE_COLS) * FRAME_H,
+      sw: FRAME_W,
+      sh: FRAME_H
+    };
+  }
+
   function findNearestLoaded(index) {
-    const direct = images[index];
-    if (direct && direct.complete && direct.naturalWidth > 0) return direct;
+    const direct = spriteFrameAt(index);
+    if (direct) return { ...direct, exact: true };
     for (let offset = 1; offset < frameCount; offset++) {
       const prev = index - offset;
-      if (prev >= 0 && images[prev] && images[prev].complete && images[prev].naturalWidth > 0) {
-        return images[prev];
+      if (prev >= 0) {
+        const hit = spriteFrameAt(prev);
+        if (hit) return { ...hit, exact: false };
       }
       const next = index + offset;
-      if (next < frameCount && images[next] && images[next].complete && images[next].naturalWidth > 0) {
-        return images[next];
+      if (next < frameCount) {
+        const hit = spriteFrameAt(next);
+        if (hit) return { ...hit, exact: false };
       }
     }
     return null;
@@ -1875,11 +1884,11 @@
     // Always paint the crisp pink, purple & blue smoke backdrop immediately
     ctx.drawImage(bgCanvas, 0, 0, cw, ch);
 
-    const img = findNearestLoaded(index);
-    if (!img) return;
-    const isExact = img === images[index];
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
+    const frame = findNearestLoaded(index);
+    if (!frame) return;
+    const isExact = frame.exact;
+    const iw = frame.sw;
+    const ih = frame.sh;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const navH = navbar ? navbar.getBoundingClientRect().height : 72;
     const safeTop = Math.round((navH + 10) * dpr);
@@ -1910,7 +1919,7 @@
     stageCtx.clearRect(0, 0, dw, dh);
     stageCtx.imageSmoothingEnabled = true;
     stageCtx.imageSmoothingQuality = 'high';
-    stageCtx.drawImage(img, 0, 0, dw, dh);
+    stageCtx.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, dw, dh);
 
     if (cw > dw + 2 || isDesktopSplit) {
       stageCtx.globalCompositeOperation = 'destination-in';
@@ -2068,8 +2077,8 @@
       const endF = reel.endFrame || 239;
       const startF = reel.startFrame || 0;
       const renderModalFrame = () => {
-        const img = findNearestLoaded(f);
-        if (img) mCtx.drawImage(img, 0, 0, 720, 1280);
+        const frame = findNearestLoaded(f);
+        if (frame) mCtx.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, 720, 1280);
         f = f >= endF ? startF : f + 1;
       };
       renderModalFrame();
