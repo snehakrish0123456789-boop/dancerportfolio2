@@ -1,0 +1,22 @@
+{
+    "bookings":  [
+                     {
+                         "bookingNumber":  "4827",
+                         "date":  "Sat, Dec 13, 2025",
+                         "time":  "7:00 AM",
+                         "goal":  "Zumba Fitness",
+                         "notes":  "Sample initial booking",
+                         "createdAt":  "2026-12-07T00:00:00Z"
+                     }
+                 ],
+    "contacts":  [
+                     {
+                         "id":  1,
+                         "name":  "kaviya",
+                         "phone":  "897656890",
+                         "service":  "Bharatanatyam",
+                         "message":  "",
+                         "createdAt":  "2026-12-07T12:50:05.5602615Z"
+                     }
+                 ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "dancerportfolio",
+  "version": "1.0.0",
+  "description": "Zumba Dancer Portfolio with Scroll Animation, Booking Flow, Backend API & Database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
